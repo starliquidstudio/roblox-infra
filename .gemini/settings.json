@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "roblox-hawk": {
+      "command": "/mnt/c/Users/Max/Downloads/rbx-studio-mcp.exe",
+      "args": [
+        "--stdio"
+      ]
+    }
+  }
+}
