@@ -1,0 +1,72 @@
+{
+  "nodes": [
+    {
+      "id": "node-alpha",
+      "x": -250,
+      "y": -150,
+      "width": 300,
+      "height": 200,
+      "type": "text",
+      "text": "# Alpha Cluster (Spatial Hash)
+
+**Performance Metrics:**
+- Dense Zone: 0.5710s
+- Sparse Zone: 0.3179s
+- Vertical Zone: 0.3758s
+- GC Volatility: 52 KB (Avg)
+
+**Protocol:** 1D Table-based hash for 3D coordinates."
+    },
+    {
+      "id": "node-beta",
+      "x": 150,
+      "y": -150,
+      "width": 300,
+      "height": 200,
+      "type": "text",
+      "text": "# Beta Cluster (Octree)
+
+**Performance Metrics:**
+- Dense Zone: 0.5863s
+- Sparse Zone: 0.0536s
+- Vertical Zone: 0.0927s
+- GC Volatility: -3.6 KB (Avg)
+
+**Protocol:** Recursive node splitting."
+    },
+    {
+      "id": "node-winner",
+      "x": -50,
+      "y": 150,
+      "width": 400,
+      "height": 250,
+      "type": "text",
+      "text": "# TOURNAMENT WINNER: BETA (OCTREE)
+
+**The Inflection Point:**
+In Sparse and Vertical zones, the Octree demonstrates a **~4.0x to 5.9x speedup**.
+
+**Root Cause Analysis:**
+- Spatial Hash: Iterates O(N^3) cell checks even in empty volumes.
+- Octree: Recursive pruning efficiently skips empty space.
+
+**Delta (Sparse):** 0.2643s lag in Alpha."
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge1",
+      "fromNode": "node-alpha",
+      "fromSide": "bottom",
+      "toNode": "node-winner",
+      "toSide": "top"
+    },
+    {
+      "id": "edge2",
+      "fromNode": "node-beta",
+      "fromSide": "bottom",
+      "toNode": "node-winner",
+      "toSide": "top"
+    }
+  ]
+}
