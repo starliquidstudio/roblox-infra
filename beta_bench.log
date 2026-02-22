@@ -1,0 +1,5 @@
+Starting Beta (Octree) Benchmark...
+ZoneA_Dense: Time: 0.5863s, KB Change: 110 KB
+ZoneB_Sparse: Time: 0.0536s, GC Change: -145 KB
+ZoneC_Vertical: Time: 0.0927s, GC Change: 27 KB
+Beta Benchmark Complete.

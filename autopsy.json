@@ -1,0 +1,26 @@
+{
+  "autopsy_id": "SPATIAL_TOURNAMENT_BETA_WIN",
+  "timestamp": "2026-02-21T00:00:00Z",
+  "performance_nodes": {
+    "alpha_spatial_hash": {
+      "dense_zone": 0.5710,
+      "sparse_zone": 0.3179,
+      "vertical_zone": 0.3758,
+      "gc_volatility_avg": "52 KB"
+    },
+    "beta_octree": {
+      "dense_zone": 0.5863,
+      "sparse_zone": 0.0536,
+      "vertical_zone": 0.0927,
+      "gc_volatility_avg": "-3.6 KB"
+    }
+  },
+  "inflection_point": {
+    "observation": "Significant performance delta in Sparse and Vertical zones.",
+    "root_cause": "Spatial Hash's 1D table lookup overhead requires iterating over a 3D grid of cells (minX to maxX, etc.) even when cells are empty. In Sparse zones, this results in O(N^3) cell checks regardless of part density.",
+    "delta_sparse": 0.2643,
+    "delta_vertical": 0.2831,
+    "verdict": "Octree recursive pruning efficiently skips empty spatial volumes, providing a ~5.9x speedup in Sparse zones and a ~4.0x speedup in Vertical zones."
+  },
+  "tournament_winner": "Beta (Octree)"
+}

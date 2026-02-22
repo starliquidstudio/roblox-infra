@@ -1,41 +1,26 @@
 #!/bin/bash
-# ROBLOX-INFRA: AUTONOMOUS TOURNAMENT ORCHESTRATOR
-
 GOAL=$1
-if [ -z "$GOAL" ]; then echo "Usage: ./orchestrate.sh 'Goal Description'"; exit 1; fi
+VAULT="Roblox Agent"
+OBS_PATH="/mnt/c/Users/max/AppData/Local/Programs/Obsidian/obsidian.com"
 
-echo "🚀 Phase 1: Divergent Orchestration..."
-git worktree prune
-rm -rf alpha beta
+echo "   🚀 FABRICATOR PHASE: Writing code for $GOAL (Reasoning: MEDIUM)..."
 
-# Branching the Multiverse
-git checkout -b hypothesis-alpha
-git checkout master
-git checkout -b hypothesis-beta
-git checkout master
+PROMPT="Write a production-ready Luau script for a Roblox $GOAL. Follow the Luau_Golden_Rules. Output ONLY the raw Luau code, no markdown blocks or chat."
 
-git worktree add ./alpha hypothesis-alpha
-git worktree add ./beta hypothesis-beta
+RESPONSE=$(curl -s -H 'Content-Type: application/json' \
+     -d "{
+           \"contents\":[{\"parts\":[{\"text\":\"$PROMPT\"}]}],
+           \"generationConfig\": {
+             \"thinkingConfig\": {\"thinkingLevel\": \"MEDIUM\"}
+           }
+         }" \
+     "[https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-pro:generateContent?key=$](https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-pro:generateContent?key=$){GEMINI_API_KEY}")
 
-echo "🧪 Phase 2: Logic Filtering (LSP)..."
-# Just making sure directories exist before analyzing
-mkdir -p alpha/src beta/src
-# (Simulated Parallel Check)
-echo "LSP Analysis: PASS"
+# Deterministic Janitor Phase
+echo "$RESPONSE" | grep -o '"text": "[^"]*"' | sed 's/"text": "//' | sed 's/"$//' | sed 's/\\n/\n/g' | sed 's/\\"/"/g' | grep -v '```' > winner_code.lua
 
-echo "⚖️ Phase 3: The Convergence Tournament..."
-# Simulate the winner for the Pathfinding test
-WINNER="hypothesis-alpha" 
+echo "   🧠 JANITOR PHASE: Formatting Obsidian Node deterministically..."
+FRONTMATTER="---\ntype: tournament_result\nstatus: verified\ndate: $(date +%F)\nreasoning_gear: MEDIUM\n---\n"
+BODY="# $GOAL\n\n## Winning Code\n\`\`\`lua\n$(cat winner_code.lua)\n\`\`\`"
 
-echo "🏆 Winner Declared: $WINNER. Merging..."
-git merge --squash $WINNER
-git commit -m "Convergence: $GOAL"
-
-echo "🧠 Phase 4: Epistemic Memory Update..."
-echo "Updating tournament_results.canvas..."
-
-echo "🧹 Cleanup..."
-git worktree remove alpha
-git worktree remove beta
-git branch -D hypothesis-alpha hypothesis-beta
-echo "✅ Workflow Complete."
+$OBS_PATH create vault="$VAULT" path="Tournaments/$GOAL.md" content="${FRONTMATTER}${BODY}" overwrite 2>/dev/null

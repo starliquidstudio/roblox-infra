@@ -1,0 +1,5 @@
+Starting Alpha (Spatial Hash) Benchmark...
+ZoneA_Dense: Time: 0.5710s, GC Change: 64 KB
+ZoneB_Sparse: Time: 0.3179s, GC Change: -53 KB
+ZoneC_Vertical: Time: 0.3758s, GC Change: 41 KB
+Alpha Benchmark Complete.
