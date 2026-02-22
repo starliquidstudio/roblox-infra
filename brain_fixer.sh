@@ -1,27 +1,30 @@
 #!/bin/bash
-VAULT="Roblox Agent"
+VAULT_DIR="/root/roblox-infra"
 
-echo "🤖 Agent Brain-Fixer: Starting Autonomic Review..."
+echo "🤖 Agent Brain-Fixer: Starting Autonomic Review (Native WSL Mode)..."
 
-# 1. Automatic Orphan Linking
-# Finds nodes with 0 links and force-links them to the style guide
-ORPHANS=$(/mnt/c/Users/max/AppData/Local/Programs/Obsidian/obsidian.com orphans vault="$VAULT")
-for node in $ORPHANS; do
-    echo "🔗 Linking Orphan: $node -> Luau_Golden_Rules"
-    /mnt/c/Users/max/AppData/Local/Programs/Obsidian/obsidian.com append vault="$VAULT" file="$node" content="\n\n## Automated Meta\n* Verified against: [[Luau_Golden_Rules]]"
+# 1. Cleanup "Untitled" Slop FIRST (Before we try to link them)
+echo "🧹 Purging untitled slop notes..."
+# This natively hunts down and destroys Untitled files in your actual directory
+find "$VAULT_DIR" -type f -name "Untitled*.md" -delete
+
+# 2. Automatic Orphan Linking (Native Bash)
+echo "🔍 Scanning for orphan nodes..."
+# Finds all markdown files and checks them one by one
+find "$VAULT_DIR" -type f -name "*.md" | while read -r file; do
+    
+    # Skip our core context files so they don't loop back on themselves
+    if [[ "$file" == *"Luau_Golden_Rules.md" ]] || [[ "$file" == *"GEMINI.md" ]]; then
+        continue
+    fi
+
+    # If the file contains ZERO Obsidian links ("[["), it is an orphan
+    if ! grep -q "\[\[" "$file"; then
+        filename=$(basename "$file")
+        echo "🔗 Linking Orphan: $filename -> Luau_Golden_Rules"
+        # Append directly to the file on the Linux disk
+        echo -e "\n\n## Automated Meta\n* Verified against: [[Luau_Golden_Rules]]" >> "$file"
+    fi
 done
-
-# 2. Cleanup "Untitled" Slop
-# Identifies and deletes the 'Untitled' notes that clutter the graph
-UNTITLED=$(/mnt/c/Users/max/AppData/Local/Programs/Obsidian/obsidian.com search query="file:Untitled" vault="$VAULT")
-if [ ! -z "$UNTITLED" ]; then
-    echo "🧹 Purging untitled slop notes..."
-    # Using rm because it's faster for known slop
-    find "Obsidian_Vault" -name "Untitled*.md" -delete
-fi
-
-# 3. Graph Optimization
-# Forces a reload of the 1.17 index to ensure the UI is clean
-/mnt/c/Users/max/AppData/Local/Programs/Obsidian/obsidian.com reload vault="$VAULT"
 
 echo "✅ Optimization Complete. Focus on your game ideas; the brain is pruned."

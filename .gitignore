@@ -1,1 +1,7 @@
 .aider*
+
+# AI Pipeline Ignores
+.bin/
+/tmp/
+*.zip
+Master_Database.md

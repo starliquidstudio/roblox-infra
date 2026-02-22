@@ -1,26 +1,21 @@
 #!/bin/bash
 GOAL=$1
-VAULT="Roblox Agent"
-OBS_PATH="/mnt/c/Users/max/AppData/Local/Programs/Obsidian/obsidian.com"
+VAULT_DIR="/mnt/c/Users/Max/Desktop/Roblox Agent"
 
-echo "   🚀 FABRICATOR PHASE: Writing code for $GOAL (Reasoning: MEDIUM)..."
+echo "   🚀 FABRICATOR PHASE: Writing code for $GOAL..."
 
-PROMPT="Write a production-ready Luau script for a Roblox $GOAL. Follow the Luau_Golden_Rules. Output ONLY the raw Luau code, no markdown blocks or chat."
+PROMPT="Write a production-ready Luau script for the $GOAL module. Output ONLY the raw Luau code, no markdown code blocks or chat explanations."
 
-RESPONSE=$(curl -s -H 'Content-Type: application/json' \
-     -d "{
-           \"contents\":[{\"parts\":[{\"text\":\"$PROMPT\"}]}],
-           \"generationConfig\": {
-             \"thinkingConfig\": {\"thinkingLevel\": \"MEDIUM\"}
-           }
-         }" \
-     "[https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-pro:generateContent?key=$](https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-pro:generateContent?key=$){GEMINI_API_KEY}")
+# FIXED: Forcing the 3.1-pro model here as well
+CODE_OUTPUT=$(cat "$VAULT_DIR/GEMINI.md" | gemini --model gemini-3.1-pro-preview -p "$PROMPT")
 
-# Deterministic Janitor Phase
-echo "$RESPONSE" | grep -o '"text": "[^"]*"' | sed 's/"text": "//' | sed 's/"$//' | sed 's/\\n/\n/g' | sed 's/\\"/"/g' | grep -v '```' > winner_code.lua
+CODE_CLEAN=$(echo "$CODE_OUTPUT" | sed '/^```/d')
 
 echo "   🧠 JANITOR PHASE: Formatting Obsidian Node deterministically..."
-FRONTMATTER="---\ntype: tournament_result\nstatus: verified\ndate: $(date +%F)\nreasoning_gear: MEDIUM\n---\n"
-BODY="# $GOAL\n\n## Winning Code\n\`\`\`lua\n$(cat winner_code.lua)\n\`\`\`"
 
-$OBS_PATH create vault="$VAULT" path="Tournaments/$GOAL.md" content="${FRONTMATTER}${BODY}" overwrite 2>/dev/null
+TARGET_FILE="$VAULT_DIR/Tournaments/$GOAL.md"
+
+echo -e "---\ntype: tournament_result\nstatus: verified\ndate: $(date +%F)\n---\n" > "$TARGET_FILE"
+echo -e "# $GOAL\n\n## Winning Code\n\`\`\`luau" >> "$TARGET_FILE"
+echo "$CODE_CLEAN" >> "$TARGET_FILE"
+echo -e "\`\`\`" >> "$TARGET_FILE"

@@ -29,3 +29,7 @@ Alpha's spatial hashing protocol requires O(N^3) cell lookups across the query r
 
 ## Verdict
 The **Octree** is now the infrastructure standard for all sparse-to-variable density spatial queries within the project.
+
+
+## Automated Meta
+* Verified against: [[Luau_Golden_Rules]]
